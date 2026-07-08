@@ -278,11 +278,14 @@ on *:TEXT:*:#: {
       halt
     }
   }
-  ;#.display Format: .display [OFF/CHAN/NOTICE/[HEX]] (Sets the bot reply OFF/channel/notice/[hex(format)]. Left blank it shows it's current state.)
+  ;#.display Format: .display [OFF|CHAN|CHANNEL|NOT|NOTICE|[HEX]] (Sets the bot reply OFF|channel|notice|[hex(format)]. Left blank it shows it's current state.)
   if ($strip($1) == .display) {
     if ($2 == $null) {
       if (%do.hex. [ $+ [ $network ] ] == ON) { $point $report(Display,$null,is,%display. [ $+ [ $network ] ]) $+ $report(Hex,$null,is,%do.hex. [ $+ [ $network ] ]) }
-      else { msg # $report(Display,$null,is,%display. [ $+ [ $network ] ]) }
+      else {
+        msg # $report(Display,$null,is,%display. [ $+ [ $network ] ])
+        msg # Format: .display [OFF|CHAN|CHANNEL|NOT|NOTICE|[HEX]] (Sets the bot reply OFF|channel|notice|[hex(format)]. Left blank it shows it's current state.)
+      }
       halt
     }
     if ($2 == OFF) {
@@ -296,7 +299,7 @@ on *:TEXT:*:#: {
       else { $point $report(Display,$null,is set to,%display. [ $+ [ $network ] ]) }
       halt
     }
-    if ($2 == NOT) || ($2 == NOTE) || ($2 == NOTI) || ($2 == NOTICE) {
+    if ($2 == NOT) || ($2 == NOTI) || ($2 == NOTICE) {
       set %display. [ $+ [ $network ] ] NOTICE
       if (%do.hex. [ $+ [ $network ] ] == ON) { $point $report(Display,$null,is,%display. [ $+ [ $network ] ]) $+ $report(Hex,$null,is,%do.hex. [ $+ [ $network ] ]) }
       else { $point $report(Display,$null,is,%display. [ $+ [ $network ] ]) }
@@ -369,21 +372,17 @@ on *:TEXT:*:#: {
       halt
     }
   }
-  ;#.extra Format: .extra <ON|OFF> (Turns verbos information ON or OFF.)
+  ;#.extra Format: .extra <ON|OFF> (Turns a more verbose information ON or OFF.)
   if ($strip($1) == .extra) {
-    if ($2 == $null) {
-      msg # Format: .extra <ON|OFF> (Turns verbos information ON or OFF.)
-      msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ]) $report($null,$null,for) $report($network)
-      halt
-    }
+    if ($2 == $null) { msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ],for,$network) | halt }
     if ($2 == ON) {
       set %extra. [ $+ [ $network ] ] ON
-      msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ]) $report($null,$null,for) $report($network)
+      msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ],for,$network)
       halt
     }
     if ($2 == OFF) {
       set %extra. [ $+ [ $network ] ] OFF
-      msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ]) $report($null,$null,for) $report($network)
+      msg # $report(Extra,$null,is set,%extra. [ $+ [ $network ] ],for,$network)
       halt
     }
     halt
@@ -413,11 +412,11 @@ on *:TEXT:*:#: {
     quit.Pick $2-
     halt
   }
-  ;#.heel Format: .heel <#room>|-A (Makes the bot deop itself.)
+  ;#.heel Format: .heel <#room>|-A|ALL (Makes the bot deop itself.)
   if ($strip($1) == .heel) {
     if ($2 == $null) { .raw mode # -o $me | halt }
     if ($2 != $null) { 
-      if ($2 == -A) {
+      if ($2 == -A) || ($2 == ALL) {
         set %tmp.hquit 1
         :qhloop2
         If (%tmp.hquit <= $chan(0)) { 
@@ -455,20 +454,23 @@ on *:TEXT:*:#: {
     $point $report(IRCx Mode,$null,Set,%IRCX.mode. [ $+ [ $network ] ])
     halt
   }
-  ;#.invite Format: .invite <nick or .invite <#channel> <nick> (Makes the bot invite nick to current channel or to #channel.)
+  ;#.invite Format: .invite <nick or .invite <nick> [<#channel>] (Makes the bot invite <nick> to current channel or to #channel.)
   if ($strip($1) == .invite) {
-    if ($2 == $null) { $point Format: .invite <nick> or .invite <nick> <channel> | halt }
-    if ($chr(35) isin $2) { .invite $2 $3 | $point $report(Invite,$2,$3) | halt }
-    else { .invite # $2 | $point $report(Invite,#,$2) | halt }
+    if ($2 == $null) { $point Format: .invite <nick> or .invite <nick> <#channel> | halt }
+    if ($3 == $null) { .invite $2 # | $point $report(Invite,$2,#) | halt }
+    else {
+      if ($chr(35) isin $3) { .invite $2 $3 | $point $report(Invite,$2,$3) | halt }
+      else { .invite $2 # | $point $report(Invite,$2,#) | halt }
+    }
   }
-  ;#.join Format: .join <#room> [key] (Makes the bot join <#channel>.)
+  ;#.join Format: .join #room [key] (Makes the bot join #channel.)
   if ($strip($1) == .join) {
-    if ($2 == $null) { $point Format: .join <#room> or .join <#room> <key> | halt }
+    if ($2 == $null) { $point Format: .join #room or .join #room <key> | halt }
     if ($chr(35) !isin $2) { var %t.join = $chr(35) $+ $2 }
     else { var %t.join = $2 }
-    .join %t.join $3-
-    if ($3 == $null) { $point $report(Joined,$null,%t.join,$null,Done) } 
-    if ($3 != $null) { $point $report(Joined,$null,%t.join,With Key,Done) }
+    if ($3 != $null) { set %Key. [ $+ [ $chan ] ] [ $+ [ . ] ] $+ [ $network ] $3- }
+    .join %t.join %Key. [ $+ [ $chan ] ] [ $+ [ . ] ] $+ [ $network ]
+    $point $report(Joined,$null,%t.join,Done)
     halt
   }
   ;#.kick Format: .kick [<channel>] <nick> <message> (Makes the bot kick <nick> on current channel or on [channel].)
@@ -624,12 +626,49 @@ on *:TEXT:*:#: {
       halt
     }
   }
-  ;#.oper  Format: .oper (makes the bot send /Oper to the server.)
+  ;#.oper  Format: .oper [COMLST] (makes the bot /Oper to the server.)
   if ($strip($1) == .oper) {
-    if (%irc.oper.nick == $null) { $point No nick is saved to oper with. Use .raw set % $+ irc.oper.nick <value> | halt }
-    if ($2 == $null) {
+    if ($2 == -H) || ($2 == HELP) {
+      $point .Oper -NS <nick> (Nick to save)
+      $point .Oper -NC (Clear nick)
+      $point .Oper -PS <password> (oper password to save)
+      $point .Oper -PC (Clear Password)
+      $point .Oper -PB (Password into the clipboard buffer)
+      $point .Oper -L|LIST (Display your goods, obviously)
+    }
+    if (%irc.oper.nick.[ $+ [ $network ] ] == $null) {
+      $point No nick is saved to oper with.
+      $point .Oper -NS <nick> (Nick to save)
+      $point .Oper -NC (Clear nick)
+      $point .Oper -PS <password> (oper password to save)
+      $point .Oper -PC (Clear Password)
+      $point .Oper -PB (Password into the clipboard buffer)
+      $point .Oper -L|LIST (Display your goods, obviously)
+    }
+    if (%irc.oper.pass.[ $+ [ $network ] ] == $null) {
+      $point No password is saved to oper with.
+      $point .Oper -NS <nick>.....(Nick to save)
+      $point .Oper -NC............(Clear nick)
+      $point .Oper -PS <password>.(oper password to save)
+      $point .Oper -PC............(Clear Password)
+      $point .Oper -PB............(Password into the clipboard buffer)
+      $point .Oper -L|LIST........(Display your goods, obviously)
+    }
+    if ($2 == -NS) {
+    }
+    if ($2 == -NC) {
+    }
+    if ($2 == -PS) {
+    }
+    if ($2 == -PC) {
+    }
+    if ($2 == -PB) {
+    }
+    if ($2 == -L) || ($2 == LIST) {
+    }
+    if ($2 == -S|SEND) {
       .raw oper %irc.oper.nick %irc.oper.pass
-      $point Oper has been sent
+      $point Your saved Oper has been sent
       halt
     }
   }
@@ -778,10 +817,10 @@ on *:TEXT:*:#: {
       halt
     }
   }
-  ;#.shit Format: .shit [ON|OFF|-A/ADD|-D/DEL/DELETE|-C/CLEAR|-L/LIST|-S/SHOW] <NICK/IP> (manages the shitlist)
-  ;#.shitlist Format: .shitlist [ON|OFF|-A/ADD|-D/DEL/DELETE|-C/CLEAR|-L/LIST|-S/SHOW] <NICK/IP> (manages the shitlist)
+  ;#.shit Format: .shit [ON|OFF|-A|ADD|-D|DEL|DELETE|-C|CLEAR|-L|LIST|-S|SHOW] <NICK/IP> (manages the shitlist)
+  ;#.shitlist Format: .shitlist [ON|OFF|-A|ADD|-D|DEL|DELETE|-C|CLEAR|-L|LIST|-S|SHOW] <NICK/IP> (manages the shitlist)
   if ($strip($1) == .shit) || ($strip($1) == .shitlist) {
-    if ($2 == $null) { $point $report(Format,$null,.shit [ON|OFF|-A/ADD|-D/DEL/DELETE|-C/CLEAR|-L/LIST|-S/SHOW] <NICK/IP>) | halt }
+    if ($2 == $null) { $point $report(Format,$null,.shit [ON|OFF|-A|ADD|-D|DEL|DELETE|-C|CLEAR|-L|LIST|-S|SHOW] <NICK/IP>) | halt }
     if ($2 == ON) { set %shitlist.Do. [ $+ [ $network ] ] ON | $point $report(ShitList,$null,Is Set,%shitlist.Do. [ $+ [ $network ] ]) | halt }
     if ($2 == OFF) { set %shitlist.Do. [ $+ [ $network ] ] OFF | $point $report(ShitList,$null,Is Set,%shitlist.Do. [ $+ [ $network ] ]) | halt }
     if ($2 == ADD) || ($2 == -A) {
@@ -960,33 +999,17 @@ on *:TEXT:*:#: {
     /rt # $2
     halt
   }
-  ;#.ver Format: .ver (returns bot version.)
+  ;#.ver Format: .ver <-F|FULL> (returns bot|full version.)
   if ($strip($1) == .ver) {
     if ($nick == %boss. [ $+ [ $network ] ]) { $point Hi Boss }
     else { $point Hi Friend }
     $point $ver
     $point Using mIRC $version
-    if ($seenver != $null) { $point Using Seen+ $seenver }
-    $point Using TinyWeather
-    $point Includes 8ball Module
-    $point Includes Joke Sheet Module
-    if ($2 == FULL) {
-      $point $ver
-      Set %temp1al $alias(0)
-      set %ticker 1
-      while (%ticker <= %temp1al) {
-        $point $nopath($alias(%ticker))
-        inc %ticker
-        if (%ticker > %temp1al) { break }
-      }
-      set %temp1sc $script(0)
-      set %ticker 1
-      while (%ticker <= %temp1sc) {
-        $point $nopath($script(%ticker))
-        inc %ticker
-        if (%ticker > %temp1sc) { break }
-      }
-      unset %temp1al %temp1sc %ticker
+    if ($2 == -F) || ($2 == FULL) {
+      if ($seenver != $null) { $point Using Seen+ $seenver }
+      $point Using TinyWeather
+      $point Includes 8ball Module
+      $point Includes Joke Sheet Module
     }
     $point Done.
     halt
@@ -1105,9 +1128,9 @@ on *:TEXT:*:#: {
   }
   ;#.my_weather Format: my_weather (returns your saved weather location)
   if ($strip($1) == my) && ($2 == weather) {
-    set %tta $read($mircdirtext\wz_save.txt,w,* $+ $nick $+ *)
-    if (%tta == $null) { $point $report(Error,$null,You don't have a saved location. Please do .wz <city, state>) | halt }  
-    wz.weather # $nick $gettok(%tta,3,44)
+    set %tta. [ $+ [ $network ] ] $read($mircdirtext\wz_save.txt,w,* $+ $nick $+ *)
+    if (%tta. [ $+ [ $network ] ] == $null) { $point $report(Error,$null,You don't have a saved location. Please do .wz <city, state>) | halt }  
+    wz.weather # $nick $gettok(%tta. [ $+ [ $network ] ],3,44)
   }
   ;#.var Format: .var <%variable> (Shows infomation on a given variable)
   if ($strip($1) == .var) {

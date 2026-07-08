@@ -63,5 +63,6 @@ on *:TEXT:*:#:{
     if (*strange* iswm $strip($1-)) && (* $+ $me $+ * !iswm $strip($1-)) { msg # Strange is the man!! | halt }
     if (*joke* iswm $strip($1-)) { msg # $read -n $mircdirtext\Redneck.txt | halt }
     if (hey $me iswm $strip($1-)) { msg # $read -n $mircdirtext\ME.TXT | halt }
+    if (* $+ $chr(58) $+ $chr(41) $+ * iswm $strip($1-)) { msg # $read -n : $+ $chr(58) $+ $chr(41) | halt }
   }
 }
