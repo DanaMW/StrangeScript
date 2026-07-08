@@ -1,32 +1,33 @@
 ;
-;Originally based on !seen By: maconga On: 07-25-2010 At: https://forums.mirc.com/ubbthreads.php/users/78515/maconga
+; Originally based on !seen By: maconga On: 07-25-2010 At: https://forums.mirc.com/ubbthreads.php/users/78515/maconga
 ;
 ;          ;;;;;;;;
-;;;;;;;;;;;;      ;;;;;;;;;;;;;;
+; ;;;;;;;;;;;      ;;;;;;;;;;;;;;
 ;           .SEEN+             ;
-;;;;;;;;;;;;      ;;;;;;;;;;;;;;
+; ;;;;;;;;;;;      ;;;;;;;;;;;;;;
 ;          ;;;;;;;;
 ;
-;--- Needs LOTS  of works
-;-----------------------------------------------------
-;--- Please submit working changes for inclusion. ----
-;-----------------------------------------------------
+; --- Needs LOTS  of works
+; ----------------------------------------------------
+; --- Please submit working changes for inclusion. ---
+; ----------------------------------------------------
 ;
-;Major version (xx)
+; Major version (xx)
 alias uu1 return 0
 ;
-;Minor version (xx)
+; Minor version (xx)
 alias uu2 return 16
 ;
-;month (xx)
+; month (xx)
 alias uu3 return 09
 ;
-;day (xx)
+; day (xx)
 alias uu4 return 22
 ;
-;year (xxxx)
+; year (xxxx)
 alias uu5 return 2025
-;-----------------------------------------------------
+;
+; ----------------------------------------------------
 ; !seen .seen $1-
 ; .lastseen .seen $1-
 ; !lastseen .seen $1-

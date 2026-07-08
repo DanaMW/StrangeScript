@@ -2,20 +2,20 @@
 ut1 return 03
 ;
 ;Minor version (xx)
-ut2 return 56
+ut2 return 66
 ;
 ;month (xx)
-ut3 return 05
+ut3 return 06
 ;
 ;day (xx)
-ut4 return 18
+ut4 return 27
 ;
 ;year (xxxx)
 ut5 return 2026
 ;-----------------------------------------------------
 name return 10M04aster10B04ot
 ss return 10S04trange10S04cript
-ver return $name 10 $+ $chr(91) v00 $+ $ut1 $+ 10. $+ 00 $+ $ut2 $+ 10. $+ 00 $+ $ut3 $+ 10. $+ 00 $+ $ut4 $+ 10. $+ 00 $+ $ut5 10 $+ $chr(93) $+ 00
+ver return $name 10 $+ $chr(91) v 00 $+ $ut1 $+ 10. $+ 00 $+ $ut2 $+ 10. $+ 00 $+ $ut3 $+ 10. $+ 00 $+ $ut4 $+ 10. $+ 00 $+ $ut5 10 $+ $chr(93) $+ 00
 ;coded for $ss
 ;-----------------------------------------------------
 all scid -a $1-
@@ -126,12 +126,9 @@ Check.Serv.Log {
 }
 /check.boss {
   notice %boss. [ $+ [ $network ] ] $report(Boss,$null,Checking/Repairing the Boss keys and settings.)
-  ;if ($1 != $null) { set %boss. [ $+ [ $network ] ] $1 | notice %boss. [ $+ [ $network ] ] $report(Boss,$null,You better hope you're you.) }
-  if (%boss. [ $+ [ $network ] ] == $null) { notice %boss. [ $+ [ $network ] ] $report(Check.Boss,Error,CB variable is null,Line 127 alias) | halt }
   notice %boss. [ $+ [ $network ] ] $report(Boss,Set,%boss. [ $+ [ $network ] ])
-  .ctcp %boss. [ $+ [ $network ] ] SSBOT %bot.key. [ $+ [ $network ] ]
-  auser 5 $address(%boss. [ $+ [ $network ] ],4) %boss. [ $+ [ $network ] ]
-  ;guser 5 $address(%boss. [ $+ [ $network ] ],4) %boss. [ $+ [ $network ] ]
+  if (%boss. [ $+ [ $network ] ] != $null) { .ctcp %boss. [ $+ [ $network ] ] SSBOT %bot.key. [ $+ [ $network ] ] }
+  if (%boss. [ $+ [ $network ] ] != $null) { auser 5 $address(%boss. [ $+ [ $network ] ],4) %boss. [ $+ [ $network ] ] }
   notice %boss. [ $+ [ $network ] ] $report(Boss,Adding User,level 5 $address(%boss. [ $+ [ $network ] ],4) %boss. [ $+ [ $network ] ])
   return
 }
