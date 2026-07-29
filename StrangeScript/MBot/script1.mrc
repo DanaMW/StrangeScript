@@ -248,7 +248,10 @@ on *:TEXT:*:#: {
   if ($strip($1) == .cycle) {
     if ($2 == -A) || ($2 == -ALL) { cycleall | halt }
     if ($2 == $null) { .raw part $chan $cr join $chan %owner. [ $+ [ $chan ] ] | halt }
-    else { .raw part $2 | .raw join $2 %owner. [ $+ [ $2 ] ] | halt }
+    else {
+      if ($chr(35) !isin $2) { var %cyctmp = $chr(35) $+ $2 | .raw part %cyctmp | .raw join %cyctmp %owner. [ $+ [ %cyctmp ] ] | halt }
+      else { .raw part $2 | .raw join $2 %owner. [ $+ [ $2 ] ] | halt }
+    }
   }
   ;#.cycleall Format: .cycleall (Cycles all joined channels.)
   if ($strip($1) == .cycleall) { cycleall | halt }
@@ -512,16 +515,24 @@ on *:TEXT:*:#: {
     LOG.ADJUST # $2-m
     halt
   }
-  ;#.server Format: .server <server address:port> (Makes the bot login to <server address:port>.)
+  ;#.server Format: .server <-m> <server address:port> (Makes the bot login to <server address:port> with a possible new window.)
   if ($strip($1) == .server) {
     ;if ($nick != %boss. [ $+ [ $network ] ]) { halt }
-    if ($2 == $null) {
+    if ($2 == $null) && ($3 == $null) {
       $point $report(Server,Error,You need to include the server address.)
-      $point $report(Server,$null,server <-m> <valid.server.address>)
+      $point $report(Server,$null,server <-m> <valid.server.address> New Window)
       halt
     }
-    server $2-
+    set %ServTmp1 0
+    if ($2 == -m) { set %ServTmp1 1 | set %ServTmp2 $3 | goto ServCon }
+    if ($3 == -m) { set %ServTmp1 1 | set %ServTmp2 $2 | goto ServCon }
+    if ($3 == $null) { set %ServTmp1 0 | set %ServTmp2 $2 | goto ServCon }
+    $point Error in Server conmmand.
     halt
+    :ServCon
+    $point $report(Server Connecting,New Window,%ServTmp1,To:,%ServTmp2)
+    if (%ServTmp1 == 0) { server %ServTmp2 | halt }
+    if (%ServTmp1 == 1) { server -m %ServTmp2 | halt }
   }
   ;#.auser Format: .auser <nick> (Adds a user to the UserList)
   if ($strip($1) == .auser) {
@@ -1161,7 +1172,7 @@ on *:TEXT:*:#: {
   if ($strip($1) == .notify) {
     if ($2 == $null) { $point $report(Format: .notify [-A/ADD|-D/Del|-L/LIST]<ON|OFF|nickname> [note] (Adds/Removes a user from the notify list.)) | halt }
     if ($2 == HELP) {
-      $point $report(The notify list is like a buddy list It notifies you when someone in your list comes on or leaves the IRC network that you are on.)
+      $point $report(The notify list is like a buddy list. It notifies you when someone in your list comes on or leaves the IRC network that you are on.)
       halt
     }
     if ($2 != $null) {

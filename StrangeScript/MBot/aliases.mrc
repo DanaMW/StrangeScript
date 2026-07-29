@@ -2,13 +2,13 @@
 ut1 return 03
 ;
 ;Minor version (xx)
-ut2 return 66
+ut2 return 69
 ;
 ;month (xx)
-ut3 return 06
+ut3 return 07
 ;
 ;day (xx)
-ut4 return 27
+ut4 return 28
 ;
 ;year (xxxx)
 ut5 return 2026
